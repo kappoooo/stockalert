@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: stock_alert_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: stock_alerts
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    
+  test_db:
+    build: .
+    container_name: stockalert-api
+    ports:
+      - "5001:5001"
+    depends_on:
+      - db
+    environment:
+      - FLASK_ENV=development
+    command: ["python", "test_db.py"]
+    
+  frontend:
+    build: .
+    container_name: stockalert-frontend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - test_db
+    environment:
+      - FLASK_ENV=development
+    command: ["python", "main.py"]
+    
+  price_service:
+    build: .
+    container_name: stockalert-price-service
+    depends_on:
+      - db
+    environment:
+      - DB_HOST=stock_alert_db
+      - DB_NAME=stock_alerts
+      - DB_USER=admin
+      - DB_PASS=secret
+      - FINNHUB_API_KEY=d0pm0cpr01qgccu9v7ogd0pm0cpr01qgccu9v7p0
+    command: ["python", "price.py"]
+    restart: "no"
+
+  alert_checker:
+    build: .
+    container_name: stockalert-alert-checker
+    depends_on:
+      - test_db
+      - redis
+    command: ["python", "alert_checker.py"]
+
+  redis:
+    image: "redis:alpine"
+    container_name: stock_alert_redis
+    ports:
+      - "6379:6379"
+  
+  email_worker:
+    build: .
+    container_name: stockalert-email-worker
+    depends_on:
+      - redis
+    command: ["celery", "-A", "email_worker", "worker", "--loglevel=info"]
+
+volumes:
+  pgdata: 
