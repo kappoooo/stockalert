@@ -64,10 +64,12 @@ def check_alerts():
                     logger.warning(f"Skipping alert {alert['id']} because current_price is missing.")
                     continue
 
+                logger.info(f"Checking alert {alert['id']}: ticker={alert['ticker']}, current_price={current_price}, direction={direction}, target_price={target_price}")
+
                 # Check trigger condition
-                if direction == 'above' and current_price >= target_price:
+                if direction == 'above' and float(current_price) >= float(target_price):
                     is_triggered = True
-                elif direction == 'below' and current_price <= target_price:
+                elif direction == 'below' and float(current_price) <= float(target_price):
                     is_triggered = True
 
                 if is_triggered:

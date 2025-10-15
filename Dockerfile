@@ -1,14 +1,14 @@
 # Use Python 3.11 slim image as base
-FROM python:3.11-slim
+FROM public.ecr.aws/lambda/python:3.11
 
 # Set working directory
 WORKDIR /app
 
 # Install system dependencies for psycopg2
-RUN apt-get update && apt-get install -y \
+RUN yum update -y && yum install -y \
     gcc \
-    libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
+    libpq-devel \
+    && rm -rf /var/cache/yum
 
 # Copy requirements file
 COPY requirements.txt .

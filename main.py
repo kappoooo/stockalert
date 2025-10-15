@@ -470,7 +470,7 @@ def delete_alert_route(alert_id):
     logger.info(f"User {user_id} attempting to delete alert ID: {alert_id}")
     result = delete_alert(alert_id)
     if result and 'message' in result:
-        logger..info(f"Successfully deleted alert {alert_id} for user {user_id}.")
+        logger.info(f"Successfully deleted alert {alert_id} for user {user_id}.")
         return jsonify(result), 200
     else:
         logger.error(f"Failed to delete alert {alert_id} for user {user_id}. Reason: {result.get('error') if result else 'Unknown'}")
